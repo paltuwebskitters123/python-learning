@@ -1,0 +1,158 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Admin Panel{% endblock %}
+
+{% block content %}
+
+<div class="dashboard">
+
+    <div class="dashboard-header">
+        <h1>Admin Dashboard</h1>
+        <form action="{{ url_for('dashboard.logout') }}" method="POST">
+            <button type="submit" class="logout-button">
+                <span>Logout</span>
+            </button>
+        </form>
+    </div>
+
+    <!-- Dashboard Statistics -->
+    <div class="dashboard-stats">
+
+        <div class="stat-card">
+            <h3>Total Contacts</h3>
+            <p>{{ contacts|length if contacts else 0 }}</p>
+        </div>
+
+    </div>
+
+    <!-- Contact Messages -->
+    <div class="dashboard-section">
+
+        <h2>Recent Contact Messages</h2>
+
+        {% if contacts is none %}
+
+        <p>Unable to retrieve contact records.</p>
+
+        {% elif contacts %}
+
+        <div class="table-wrapper">
+
+            <table class="dashboard-table">
+
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Name</th>
+                        <th>Email</th>
+                        <th>Message</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for contact in contacts %}
+
+                    <tr>
+                        <td>{{ contact['id'] }}</td>
+                        <td>{{ contact['name'] }}</td>
+                        <td>{{ contact['email'] }}</td>
+                        <td>{{ contact['message'] }}</td>
+
+                        <td class="contact-actions">
+
+                            <button type="button" class="action-btn edit-btn edit-contact-btn"
+                                data-id="{{ contact['id'] }}" data-name="{{ contact['name'] }}"
+                                data-email="{{ contact['email'] }}" data-message="{{ contact['message'] }}"
+                                data-update-url="{{ url_for('dashboard.update_contact_record', contact_id=contact['id']) }}">
+                                <span>Edit</span>
+                            </button>
+
+
+                            <form action="{{ url_for('dashboard.delete_contact_record', contact_id=contact['id']) }}"
+                                method="POST"
+                                onsubmit="return confirm('Are you sure you want to delete this contact?')">
+
+                                <button type="submit" class="action-btn delete-btn">
+                                    <span>Delete</span>
+                                </button>
+
+                            </form>
+
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <p>No contact messages found.</p>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+
+
+
+
+
+
+<!-- Edit Contact Modal -->
+<div id="editContactModal" class="edit-modal">
+
+    <div class="edit-modal-content">
+
+        <div class="edit-modal-header">
+            <h2>Edit Contact</h2>
+
+            <button type="button" id="closeEditModal">
+                &times;
+            </button>
+        </div>
+
+        <form id="editContactForm" method="POST">
+
+            <div>
+                <label for="editName">Full Name:</label>
+                <input type="text" id="editName" name="name" required>
+            </div>
+
+            <div>
+                <label for="editEmail">Email:</label>
+                <input type="email" id="editEmail" name="email" required>
+            </div>
+
+            <div>
+                <label for="editMessage">Message:</label>
+                <textarea id="editMessage" name="message" rows="5" required></textarea>
+            </div>
+
+            <div class="edit-modal-actions">
+                <button type="submit">Update</button>
+                <button type="button" id="cancelEditModal">Cancel</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+
+
+
+
+
+{% endblock %}

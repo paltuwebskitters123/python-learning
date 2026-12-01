@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>{% block title %}My Website{% endblock %}</title>
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/style.css') }}">
+          <link rel="stylesheet"
+      href="{{ url_for('static', filename='css/messages.css') }}">
+      
+      <script src="{{ url_for('static', filename='js/script.js') }}" defer></script>
+
+</head>
+
+<body>
+
+    <!-- Include Header -->
+    {% include 'includes/header.html' %}
+
+    <!-- Page Content -->
+    <main>
+        <div class="container">
+        {% block content %}
+
+        {% endblock %}
+        </div>
+    </main>
+
+    <!-- Include Footer -->
+    {% include 'includes/footer.html' %}
+
+
+
+
+
+
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<div id="flash-messages"
+     data-messages='{{ get_flashed_messages(with_categories=true) | tojson | forceescape }}'>
+</div>
+
+<script>
+    const flashElement = document.getElementById("flash-messages");
+
+    const flashMessages = JSON.parse(
+        flashElement.dataset.messages
+    );
+
+    flashMessages.forEach(([category, message]) => {
+
+        let icon = "info";
+
+        if (category === "success") {
+            icon = "success";
+        } else if (category === "error") {
+            icon = "error";
+        } else if (category === "warning") {
+            icon = "warning";
+        }
+
+        Swal.fire({
+            icon: icon,
+            title: category.charAt(0).toUpperCase() + category.slice(1),
+            text: message,
+            confirmButtonText: "OK"
+        });
+
+    });
+</script>
+
+
+
+</body>
+</html>
